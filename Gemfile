@@ -12,7 +12,7 @@ group :development, :test do
   gem 'rake-compiler', '~> 1.2'
   gem 'rake-compiler-dock', '~> 1.5'
   gem 'rubocop'
-  gem 'ruby-lsp', '~> 0.17', require: false
+  gem 'ruby-lsp', '~> 0.26', '>= 0.26.9', require: false
   gem 'ruby_memcheck', '~> 1.3'
   gem 'tapioca', '~> 0.11', require: false
   gem 'webrick', '~> 1.8'
