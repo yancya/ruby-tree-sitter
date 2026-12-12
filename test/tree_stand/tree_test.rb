@@ -13,6 +13,18 @@ class TreeTest < Minitest::Test
     assert_equal(document, tree.document)
   end
 
+  def test_edit_after_multibyte_text
+    tree = TreeStand::Parser.new('ruby').parse_string('あ = 1 + 2')
+    tree.edit!(tree.find_node!('(integer) @n').range, '9')
+    assert_equal 'あ = 9 + 2', tree.document
+  end
+
+  def test_delete_multibyte_text
+    tree = TreeStand::Parser.new('ruby').parse_string('あ = 1 + 2')
+    tree.delete!(tree.find_node!('(identifier) @n').range)
+    assert_equal ' = 1 + 2', tree.document
+  end
+
   def test_can_replace_text
     tree = @parser.parse_string(<<~MATH)
       1 + x * 3 + 2

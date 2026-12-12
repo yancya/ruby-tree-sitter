@@ -96,9 +96,9 @@ module TreeStand
     sig { params(range: TreeStand::Range, replacement: String).void }
     def edit!(range, replacement)
       new_document = +''
-      new_document << @document[0...range.start_byte]
+      new_document << @document.byteslice(0...range.start_byte)
       new_document << replacement
-      new_document << @document[range.end_byte..]
+      new_document << @document.byteslice(range.end_byte..)
       replace_with_new_doc(new_document)
     end
 
@@ -107,8 +107,8 @@ module TreeStand
     sig { params(range: TreeStand::Range).void }
     def delete!(range)
       new_document = +''
-      new_document << @document[0...range.start_byte]
-      new_document << @document[range.end_byte..]
+      new_document << @document.byteslice(0...range.start_byte)
+      new_document << @document.byteslice(range.end_byte..)
       replace_with_new_doc(new_document)
     end
 
