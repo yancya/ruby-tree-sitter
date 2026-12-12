@@ -4,10 +4,21 @@ extern VALUE mTreeSitter;
 
 VALUE cQueryCursor;
 
-DATA_TYPE(TSQueryCursor *, query_cursor)
+typedef struct {
+  TSQueryCursor *data;
+  VALUE node;
+  VALUE query;
+} query_cursor_t;
+
+// Native cursors borrow their inputs for the entire traversal.
+static void query_cursor_mark(void *ptr) {
+  query_cursor_t *cursor = ptr;
+  rb_gc_mark(cursor->node);
+  rb_gc_mark(cursor->query);
+}
 DATA_FREE_PTR(query_cursor)
 DATA_MEMSIZE(query_cursor)
-DATA_DECLARE_DATA_TYPE(query_cursor)
+DATA_DECLARE_MARKED_TYPE(query_cursor, query_cursor_mark)
 static VALUE query_cursor_allocate(VALUE klass) {
   query_cursor_t *query_cursor;
   VALUE res = TypedData_Make_Struct(klass, query_cursor_t,
@@ -54,6 +65,8 @@ static VALUE query_cursor_exec_static(VALUE self, VALUE query, VALUE node) {
   query_cursor_t *query_cursor = unwrap(res);
   ts_query_cursor_exec(query_cursor->data, value_to_query(query),
                        value_to_node(node));
+  query_cursor->node = node;
+  query_cursor->query = query;
   return res;
 }
 
@@ -69,6 +82,8 @@ static VALUE query_cursor_exec(VALUE self, VALUE query, VALUE node) {
   query_cursor_t *query_cursor = unwrap(self);
   ts_query_cursor_exec(query_cursor->data, value_to_query(query),
                        value_to_node(node));
+  query_cursor->node = node;
+  query_cursor->query = query;
   return self;
 }
 

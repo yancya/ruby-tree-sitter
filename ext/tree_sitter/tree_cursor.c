@@ -4,14 +4,23 @@ extern VALUE mTreeSitter;
 
 VALUE cTreeCursor;
 
-DATA_TYPE(TSTreeCursor, tree_cursor)
+typedef struct {
+  TSTreeCursor data;
+  VALUE node;
+} tree_cursor_t;
+
+// Native cursors borrow their inputs for the entire traversal.
+static void tree_cursor_mark(void *ptr) {
+  tree_cursor_t *cursor = ptr;
+  rb_gc_mark(cursor->node);
+}
 static void tree_cursor_free(void *ptr) {
   tree_cursor_t *type = (tree_cursor_t *)ptr;
   ts_tree_cursor_delete(&type->data);
   xfree(ptr);
 }
 DATA_MEMSIZE(tree_cursor)
-DATA_DECLARE_DATA_TYPE(tree_cursor)
+DATA_DECLARE_MARKED_TYPE(tree_cursor, tree_cursor_mark)
 DATA_ALLOCATE(tree_cursor)
 DATA_UNWRAP(tree_cursor)
 DATA_NEW(cTreeCursor, TSTreeCursor, tree_cursor)
@@ -26,6 +35,7 @@ static VALUE tree_cursor_copy(VALUE self) {
   VALUE res = tree_cursor_allocate(cTreeCursor);
   tree_cursor_t *ptr = unwrap(res);
   ptr->data = ts_tree_cursor_copy(&SELF);
+  ptr->node = unwrap(self)->node;
   return res;
 }
 
@@ -207,6 +217,7 @@ static VALUE tree_cursor_initialize(VALUE self, VALUE node) {
   TSNode n = value_to_node(node);
   tree_cursor_t *ptr = unwrap(self);
   ptr->data = ts_tree_cursor_new(n);
+  ptr->node = node;
   return self;
 }
 
@@ -217,6 +228,7 @@ static VALUE tree_cursor_initialize(VALUE self, VALUE node) {
  */
 static VALUE tree_cursor_reset(VALUE self, VALUE node) {
   ts_tree_cursor_reset(&SELF, value_to_node(node));
+  unwrap(self)->node = node;
   return Qnil;
 }
 
@@ -230,6 +242,7 @@ static VALUE tree_cursor_reset(VALUE self, VALUE node) {
  */
 VALUE tree_cursor_reset_to(VALUE self, VALUE src) {
   ts_tree_cursor_reset_to(&SELF, &unwrap(src)->data);
+  unwrap(self)->node = unwrap(src)->node;
   return Qnil;
 }
 

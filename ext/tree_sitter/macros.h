@@ -73,12 +73,14 @@
     return sizeof(type);                                                       \
   }
 
-#define DATA_DECLARE_DATA_TYPE(type)                                           \
+#define DATA_DECLARE_DATA_TYPE(type) DATA_DECLARE_MARKED_TYPE(type, NULL)
+
+#define DATA_DECLARE_MARKED_TYPE(type, mark_func)                              \
   const rb_data_type_t type##_data_type = {                                    \
       .wrap_struct_name = #type "",                                            \
       .function =                                                              \
           {                                                                    \
-              .dmark = NULL,                                                   \
+              .dmark = mark_func,                                              \
               .dfree = type##_free,                                            \
               .dsize = type##_memsize,                                         \
               .dcompact = NULL,                                                \
