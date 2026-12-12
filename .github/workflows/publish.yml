@@ -6,6 +6,7 @@ on:
 
 jobs:
   publish_gem:
+    if: github.repository == 'Faveod/ruby-tree-sitter'
     name: Publish to Rubygems
     runs-on: ubuntu-latest
     steps:

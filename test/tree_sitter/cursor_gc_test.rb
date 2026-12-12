@@ -14,9 +14,9 @@ class CursorGCTest < Minitest::Test
     @parser.parse_string(nil, 'foo').root_node
   end
 
-  def assert_retained
+  def assert_retained(&)
     # Drop the creating stack before GC so temporary arguments cannot keep the inputs alive.
-    cursor, *refs = Thread.new { yield }.value
+    cursor, *refs = Thread.new(&).value
     GC.start
     refs.each { |ref| assert ref.weakref_alive?, 'cursor input was collected' }
     cursor
