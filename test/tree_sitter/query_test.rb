@@ -214,11 +214,12 @@ describe 'matches' do
     matches = TreeSitter::QueryCursor.new.matches(query, tree.root_node, src).each_capture_hash
 
     _(matches).must_be_kind_of Enumerator
-    _(matches.count).must_equal 2
+    matches = matches.to_a
+    _(matches.size).must_equal 2
     matches.each do |m|
       _(m).must_be_kind_of Hash
       _(m.keys.sort).must_equal %w[product product.left product.right sum sum.left]
-      _(m.values.all? { |n| n.instance_of?(TreeSitter::Node) }).must_be_equal true
+      m.each_value { |node| _(node).must_be_instance_of TreeSitter::Node }
     end
   end
 end

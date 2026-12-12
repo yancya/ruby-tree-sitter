@@ -46,10 +46,11 @@ module TreeStand
     def ==(other)
       return false unless other.is_a?(TreeStand::Range)
 
-      @start_byte == other.start_byte &&
-        @end_byte == other.end_byte &&
-        @start_point == other.start_point &&
-        @end_point == other.end_point
+      return false unless @start_byte == other.start_byte
+      return false unless @end_byte == other.end_byte
+      return false unless @start_point == other.start_point
+
+      @end_point == other.end_point
     end
   end
 end

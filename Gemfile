@@ -17,6 +17,7 @@ group :development, :test do
   gem 'tapioca', '~> 0.11', require: false
   gem 'webrick', '~> 1.8'
   gem 'yard', '~> 0.9'
+  gem 'yard-sorbet', require: false
 end
 
 group :test do
